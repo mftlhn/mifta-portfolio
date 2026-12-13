@@ -9,6 +9,7 @@ import {
   hydratePortfolioContent,
   PortfolioContent,
 } from "@/lib/portfolio-data";
+import { CMS_LOGIN_PATH } from "@/lib/cms-routes";
 
 import CmsProfileForm from "../components/cms/CmsProfileForm";
 import ProjectsForm from "../components/cms/ProjectsForm";
@@ -42,13 +43,13 @@ export default function CmsPage() {
       );
 
       if (!response.ok) {
-        router.push("/login");
+        router.push(CMS_LOGIN_PATH);
         return;
       }
 
       await loadPortfolio();
     } catch {
-      router.push("/login");
+      router.push(CMS_LOGIN_PATH);
     }
   };
 
@@ -101,7 +102,7 @@ export default function CmsPage() {
       );
 
       if (response.status === 401) {
-        router.push("/login");
+        router.push(CMS_LOGIN_PATH);
         return;
       }
 
@@ -126,7 +127,7 @@ export default function CmsPage() {
       credentials: "include",
     });
 
-    router.push("/login");
+    router.push(CMS_LOGIN_PATH);
   };
 
   if (loading) {

@@ -63,8 +63,9 @@ public/
 
 ├── app
 │   ├── api
-│   ├── cms
-│   └── login
+│   └── mft-ctrl-7x9k   # obscure CMS routes
+│       ├── page.tsx    # CMS dashboard
+│       └── access      # login (username + password)
 │
 ├── components
 │   ├── cms
@@ -73,6 +74,16 @@ public/
 ├── lib
 └── public
 ```
+
+### CMS login credentials (env)
+
+```bash
+CMS_USERNAME=your-username
+CMS_PASSWORD=your-strong-password
+```
+
+Login URL: `/mft-ctrl-7x9k/access`  
+CMS URL: `/mft-ctrl-7x9k`
 
 ---
 
