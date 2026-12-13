@@ -20,3 +20,13 @@ pnpm-debug.log*
 
 # typescript
 *.tsbuildinfo
+
+# agents
+/.agents
+skills-lock.json
+
+# claude code local settings
+.claude/settings.local.json
+
+# opencode local config (contains Sumopod API key)
+opencode.json
