@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createClient } from "@supabase/supabase-js";
 import { hydratePortfolioContent, PortfolioContent } from "@/lib/portfolio-data";
+import { checkContactRateLimit } from "@/lib/contact-throttle";
+import { getClientIp } from "@/lib/login-throttle";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -41,17 +43,41 @@ async function getContactEmail(): Promise<string | null> {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email, message } = body as {
+    const { name, email, message, website } = body as {
       name?: string;
       email?: string;
       message?: string;
+      website?: string;
     };
+
+    // Honeypot: real users never fill this hidden field. Pretend success.
+    if (typeof website === "string" && website.trim()) {
+      return NextResponse.json({ success: true });
+    }
 
     // Validasi field
     if (!name?.trim() || !email?.trim() || !message?.trim()) {
       return NextResponse.json(
         { error: "Semua field wajib diisi." },
         { status: 400 }
+      );
+    }
+
+    if (name.length > 100 || email.length > 254 || message.length > 5000) {
+      return NextResponse.json(
+        { error: "Nama, email, atau pesan terlalu panjang." },
+        { status: 400 }
+      );
+    }
+
+    const rateLimit = await checkContactRateLimit(getClientIp(req));
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Terlalu banyak pesan. Coba lagi nanti." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+        }
       );
     }
 

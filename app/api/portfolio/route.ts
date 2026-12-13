@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import { isAuthenticated } from "@/lib/auth";
 import {
   defaultPortfolioContent,
+  getProjectSlug,
   hydratePortfolioContent,
   PortfolioContent,
 } from "@/lib/portfolio-data";
@@ -95,6 +97,13 @@ export async function PUT(request: NextRequest) {
         }
       );
     }
+
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/opengraph-image");
+    safeContent.projects.forEach((project) => {
+      revalidatePath(`/projects/${getProjectSlug(project)}`);
+    });
 
     return NextResponse.json({
       success: true,

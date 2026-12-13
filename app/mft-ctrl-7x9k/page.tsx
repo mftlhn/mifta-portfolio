@@ -13,6 +13,7 @@ import { CMS_LOGIN_PATH } from "@/lib/cms-routes";
 
 import CmsProfileForm from "../components/cms/CmsProfileForm";
 import ProjectsForm from "../components/cms/ProjectsForm";
+import BlogForm from "../components/cms/BlogForm";
 import WorkExperiencesForm from "../components/cms/WorkExperiencesForm";
 
 import { Button } from "@/components/ui/button";
@@ -214,6 +215,10 @@ export default function CmsPage() {
           }))
         }
       />
+
+      {/* Blog */}
+
+      <BlogForm />
 
       {/* Footer */}
 

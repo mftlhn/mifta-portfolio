@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderGit2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, FolderGit2, Trash2 } from "lucide-react";
 
 import {
   AccordionContent,
@@ -45,6 +45,10 @@ type Props = {
   value: ProjectItem;
   onChange: (value: ProjectItem) => void;
   onDelete: () => void;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
 };
 
 export default function ProjectCard({
@@ -52,6 +56,10 @@ export default function ProjectCard({
   value,
   onChange,
   onDelete,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
 }: Props) {
 
   const update = <
@@ -107,6 +115,34 @@ export default function ProjectCard({
 
           <CardContent className="space-y-6 pt-6">
 
+            {/* Order */}
+
+            <div className="flex gap-2">
+
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onMoveUp}
+                disabled={!canMoveUp}
+              >
+                <ArrowUp className="mr-1 h-4 w-4" />
+                Move up
+              </Button>
+
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onMoveDown}
+                disabled={!canMoveDown}
+              >
+                <ArrowDown className="mr-1 h-4 w-4" />
+                Move down
+              </Button>
+
+            </div>
+
             {/* Name */}
 
             <div className="space-y-2">
@@ -124,6 +160,71 @@ export default function ProjectCard({
                   )
                 }
               />
+
+            </div>
+
+            {/* English translation */}
+
+            <details className="rounded-lg border p-4">
+
+              <summary className="cursor-pointer text-sm font-semibold">
+                English translation (optional)
+              </summary>
+
+              <div className="mt-4 space-y-4">
+
+                <div className="space-y-2">
+                  <Label>Project Name (EN)</Label>
+                  <Input
+                    value={value.nameEn ?? ""}
+                    onChange={(e) => update("nameEn", e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Description (EN)</Label>
+                  <Textarea
+                    rows={5}
+                    value={value.descriptionEn ?? ""}
+                    onChange={(e) => update("descriptionEn", e.target.value)}
+                  />
+                </div>
+
+                <TagInput
+                  label="Stack (EN)"
+                  placeholder="Laravel"
+                  description="Press Enter or click Add"
+                  value={value.stackEn ?? []}
+                  onChange={(stack) => update("stackEn", stack)}
+                />
+
+              </div>
+
+            </details>
+
+            {/* Slug */}
+
+            <div className="space-y-2">
+
+              <Label>
+                URL Slug
+              </Label>
+
+              <Input
+                placeholder="my-project-name"
+                value={value.slug ?? ""}
+                onChange={(e) =>
+                  update(
+                    "slug",
+                    e.target.value
+                  )
+                }
+              />
+
+              <p className="text-xs text-muted-foreground">
+                Optional. Empty = generated from project name. Set it to keep
+                the URL stable when the name changes.
+              </p>
 
             </div>
 

@@ -59,6 +59,25 @@ export default function ProjectsForm({
     onChange(newProjects);
   };
 
+  const moveProject = (
+    index: number,
+    direction: -1 | 1
+  ) => {
+    const target = index + direction;
+
+    if (target < 0 || target >= value.length) {
+      return;
+    }
+
+    const newProjects = [...value];
+    [newProjects[index], newProjects[target]] = [
+      newProjects[target],
+      newProjects[index],
+    ];
+
+    onChange(newProjects);
+  };
+
   const removeProject = (
     index: number
   ) => {
@@ -138,6 +157,20 @@ export default function ProjectsForm({
                   onDelete={() =>
                     removeProject(
                       index
+                    )
+                  }
+                  canMoveUp={index > 0}
+                  canMoveDown={index < value.length - 1}
+                  onMoveUp={() =>
+                    moveProject(
+                      index,
+                      -1
+                    )
+                  }
+                  onMoveDown={() =>
+                    moveProject(
+                      index,
+                      1
                     )
                   }
                 />

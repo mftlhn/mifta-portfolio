@@ -187,6 +187,45 @@ export default function WorkExperienceCard({
 
             </div>
 
+            {/* English translation */}
+
+            <details className="rounded-lg border p-4">
+
+              <summary className="cursor-pointer text-sm font-semibold">
+                English translation (optional)
+              </summary>
+
+              <div className="mt-4 space-y-4">
+
+                <div className="space-y-2">
+                  <Label>Company Name (EN)</Label>
+                  <Input
+                    value={value.companyNameEn ?? ""}
+                    onChange={(e) => update("companyNameEn", e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Position (EN)</Label>
+                  <Input
+                    value={value.positionEn ?? ""}
+                    onChange={(e) => update("positionEn", e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Job Description (EN)</Label>
+                  <Textarea
+                    rows={6}
+                    value={value.jobdeskEn ?? ""}
+                    onChange={(e) => update("jobdeskEn", e.target.value)}
+                  />
+                </div>
+
+              </div>
+
+            </details>
+
             <div className="flex justify-end">
 
               <Button
