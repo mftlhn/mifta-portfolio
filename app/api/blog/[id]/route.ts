@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { isAuthenticated } from "@/lib/auth";
 import { deletePost, updatePost } from "@/lib/blog";
 
@@ -8,6 +8,7 @@ type RouteContext = {
 };
 
 function revalidateBlog(slug?: string) {
+  revalidateTag("blog", "max");
   revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/sitemap.xml");

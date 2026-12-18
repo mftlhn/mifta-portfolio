@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { isAuthenticated } from "@/lib/auth";
 import { createPost, getAllPosts, getPublishedPosts } from "@/lib/blog";
 
 function revalidateBlog(slug?: string) {
+  revalidateTag("blog", "max");
   revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/sitemap.xml");

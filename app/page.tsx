@@ -3,7 +3,7 @@ import PortfolioPage from "@/components/portfolio/PortfolioPage";
 import { getPortfolioContent } from "@/lib/portfolio-content";
 import { SITE_URL } from "@/lib/site";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getPortfolioContent();

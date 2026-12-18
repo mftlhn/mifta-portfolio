@@ -4,7 +4,7 @@ import { getPublishedPost } from "@/lib/blog";
 import BlogPostView from "@/components/blog/BlogPostView";
 import { SITE_URL } from "@/lib/site";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 type BlogPostPageProps = {
   params: Promise<{ slug: string }>;

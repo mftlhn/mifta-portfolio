@@ -37,12 +37,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="id" className={cn("font-sans", geist.variable)} suppressHydrationWarning>
       <body>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{var t=localStorage.getItem('portfolio-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var dark=(t==='dark'||(!t&&d));document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.classList.toggle('dark',dark);}catch(e){}})();",
-          }}
-        />
+        <script src="/theme.js" />
         <SiteControls />
         {children}
         <Analytics />

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import { isAuthenticated } from "@/lib/auth";
 import {
@@ -98,6 +98,7 @@ export async function PUT(request: NextRequest) {
       );
     }
 
+    revalidateTag("portfolio", "max");
     revalidatePath("/");
     revalidatePath("/sitemap.xml");
     revalidatePath("/opengraph-image");

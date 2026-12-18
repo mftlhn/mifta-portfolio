@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { hydratePortfolioContent, PortfolioContent } from "@/lib/portfolio-data";
 import { checkContactRateLimit } from "@/lib/contact-throttle";
 import { getClientIp } from "@/lib/login-throttle";
+import { SITE_URL } from "@/lib/site";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -40,9 +41,41 @@ async function getContactEmail(): Promise<string | null> {
   }
 }
 
+function isAllowedOrigin(req: NextRequest): boolean {
+  const origin = req.headers.get("origin");
+
+  // Non-browser clients may omit Origin. They still pass the rate limit.
+  if (!origin) return true;
+
+  const allowed = new Set([SITE_URL, new URL(req.url).origin]);
+
+  if (process.env.VERCEL_URL) {
+    allowed.add(`https://${process.env.VERCEL_URL}`);
+  }
+
+  return allowed.has(origin.replace(/\/+$/, ""));
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    if (!isAllowedOrigin(req)) {
+      return NextResponse.json(
+        { error: "Origin tidak diizinkan." },
+        { status: 403 }
+      );
+    }
+
+    let body: unknown;
+
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Format JSON tidak valid." },
+        { status: 400 }
+      );
+    }
+
     const { name, email, message, website } = body as {
       name?: string;
       email?: string;

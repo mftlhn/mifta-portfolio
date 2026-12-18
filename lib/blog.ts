@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import { slugifyProjectName } from "@/lib/portfolio-data";
 import type { BlogPost } from "@/lib/blog-shared";
@@ -29,37 +30,53 @@ function toRow(input: BlogPostInput) {
   };
 }
 
-export async function getPublishedPosts(): Promise<BlogPost[]> {
-  try {
-    const { data, error } = await supabase
-      .from("blog_posts")
-      .select("*")
-      .eq("published", true)
-      .order("published_at", { ascending: false });
+const loadPublishedPosts = unstable_cache(
+  async (): Promise<BlogPost[]> => {
+    try {
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .select("*")
+        .eq("published", true)
+        .order("published_at", { ascending: false });
 
-    if (error) throw error;
-    return (data ?? []) as BlogPost[];
-  } catch (error) {
-    console.error("getPublishedPosts failed:", error);
-    return [];
-  }
+      if (error) throw error;
+      return (data ?? []) as BlogPost[];
+    } catch (error) {
+      console.error("getPublishedPosts failed:", error);
+      return [];
+    }
+  },
+  ["blog-posts"],
+  { revalidate: 300, tags: ["blog"] }
+);
+
+const loadPublishedPost = unstable_cache(
+  async (slug: string): Promise<BlogPost | null> => {
+    try {
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .select("*")
+        .eq("slug", slug)
+        .eq("published", true)
+        .maybeSingle();
+
+      if (error) throw error;
+      return (data as BlogPost | null) ?? null;
+    } catch (error) {
+      console.error("getPublishedPost failed:", error);
+      return null;
+    }
+  },
+  ["blog-post"],
+  { revalidate: 300, tags: ["blog"] }
+);
+
+export function getPublishedPosts(): Promise<BlogPost[]> {
+  return loadPublishedPosts();
 }
 
-export async function getPublishedPost(slug: string): Promise<BlogPost | null> {
-  try {
-    const { data, error } = await supabase
-      .from("blog_posts")
-      .select("*")
-      .eq("slug", slug)
-      .eq("published", true)
-      .maybeSingle();
-
-    if (error) throw error;
-    return (data as BlogPost | null) ?? null;
-  } catch (error) {
-    console.error("getPublishedPost failed:", error);
-    return null;
-  }
+export function getPublishedPost(slug: string): Promise<BlogPost | null> {
+  return loadPublishedPost(slug);
 }
 
 export async function getAllPosts(): Promise<BlogPost[]> {

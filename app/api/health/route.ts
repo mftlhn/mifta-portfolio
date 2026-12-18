@@ -7,7 +7,8 @@ export async function GET(req: NextRequest) {
   const auth = req.headers.get("authorization");
 
   if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ ok: false }, { status: 401 });
+    // Hide the endpoint from unauthenticated probes.
+    return NextResponse.json({ message: "Not found" }, { status: 404 });
   }
 
   const { error, count } = await supabase

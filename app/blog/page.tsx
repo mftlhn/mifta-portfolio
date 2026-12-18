@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getPublishedPosts } from "@/lib/blog";
 import BlogList from "@/components/blog/BlogList";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Blog",

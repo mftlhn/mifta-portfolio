@@ -8,7 +8,7 @@ import { getProjectSlug, safeExternalUrl } from "@/lib/portfolio-data";
 import { getPortfolioContent } from "@/lib/portfolio-content";
 import { SITE_URL } from "@/lib/site";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -21,14 +21,6 @@ async function findProject(slug: string) {
   );
 
   return { content, project };
-}
-
-export async function generateStaticParams() {
-  const content = await getPortfolioContent();
-
-  return content.projects.map((project) => ({
-    slug: getProjectSlug(project),
-  }));
 }
 
 export async function generateMetadata({

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import {
   defaultPortfolioContent,
@@ -11,7 +12,7 @@ import {
  * Route segments that call this must set `revalidate` so the page is
  * prerendered and refreshed on an interval instead of on every request.
  */
-export const getPortfolioContent = cache(
+const loadPortfolioContent = unstable_cache(
   async (): Promise<PortfolioContent> => {
     try {
       const { data, error } = await supabase
@@ -29,5 +30,9 @@ export const getPortfolioContent = cache(
       console.error("getPortfolioContent failed:", error);
       return defaultPortfolioContent;
     }
-  }
+  },
+  ["portfolio-content"],
+  { revalidate: 300, tags: ["portfolio"] }
 );
+
+export const getPortfolioContent = cache(loadPortfolioContent);
